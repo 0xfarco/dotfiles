@@ -1,3 +1,5 @@
 [user]
         email = 0xfarco@gmail.com
         name = Far Han Cholakkal
+[init]
+        defaultBranch = main
