@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+set -e
+
+echo "Select Docker development environment:"
+echo "1) fdev"
+echo "2) tfdev"
+echo "q) Quit"
+
+read -rp "Choose an option: " choice
+
+case "$choice" in
+    1)
+        name="fdev"
+        volume="$HOME/docker/fdev"
+        ;;
+    2)
+        name="tfdev"
+        volume="$HOME/docker/tfdev"
+        ;;
+    q|Q)
+        exit 0
+        ;;
+    *)
+        echo "Invalid option."
+        exit 1
+        ;;
+esac
+
+# Create host directory if it doesn't exist
+mkdir -p "$volume"
+
+# Check whether the container exists
+if docker container inspect "$name" >/dev/null 2>&1; then
+    echo "Starting existing container: $name"
+    docker start -ai "$name"
+else
+    echo "Creating and starting container: $name"
+    docker run -it \
+        --name "$name" \
+        -e CONTAINER_NAME="$name" \
+        -v "$volume:/workspace" \
+        ubuntu:latest
+fi
+
