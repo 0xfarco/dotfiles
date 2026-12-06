@@ -27,13 +27,18 @@ case "$choice" in
         ;;
 esac
 
-# Create host directory if it doesn't exist
 mkdir -p "$volume"
 
-# Check whether the container exists
 if docker container inspect "$name" >/dev/null 2>&1; then
-    echo "Starting existing container: $name"
-    docker start -ai "$name"
+
+    if [ "$(docker inspect -f '{{.State.Running}}' "$name")" = "true" ]; then
+        echo "Entering running container: $name"
+        docker exec -it "$name" bash
+    else
+        echo "Starting stopped container: $name"
+        docker start -ai "$name"
+    fi
+
 else
     echo "Creating and starting container: $name"
     docker run -it \
@@ -42,4 +47,3 @@ else
         -v "$volume:/workspace" \
         ubuntu:latest
 fi
-
